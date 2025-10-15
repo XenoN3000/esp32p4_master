@@ -1,0 +1,27 @@
+#For using configuration as master/slave  remove the sharp (#) before config
+#!!!!! only can use one of them at the same time so you should always place comment (#) one of them
+#or u can define it in tof of main file at 1st line (#defimne MASTE or #define SLAVE)
+
+
+
+#Modbus and Uart
+add_definitions(
+-DMB_PORT_NUM=UART_NUM_1
+-DMB_BAUD_RATE=9600
+-DMB_TX_PIN=GPIO_NUM_29
+-DMB_RX_PIN=GPIO_NUM_30
+-DMB_RTS_PIN=GPIO_NUM_28
+-DMB_CTS_PIN=UART_PIN_NO_CHANGE
+
+-DSLAVE_ID=1
+-DCID_HREG=0
+-DHREG_ADDR=200
+)
+
+
+#ADC
+add_definitions(
+-DDEFAULT_ADC_UNIT=ADC_UNIT_1
+-DDEFAULT_ADC_CHANNEL=ADC_CHANNEL_0
+-DDEFAULT_ADC_ATTEN=ADC_ATTEN_DB_12
+)
