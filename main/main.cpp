@@ -21,7 +21,7 @@ void app_main(void) {
 
 
     modbus->startTask("MODBUS-MASTER", 5);
-    xTaskCreatePinnedToCore(Display::taskHandler, "DisplayTask", 10240, nullptr, 5, nullptr, 0);
+    // xTaskCreatePinnedToCore(Display::taskHandler, "DisplayTask", 10240, nullptr, 5, nullptr, 0);
     wifi.init();
 
     while (true) {

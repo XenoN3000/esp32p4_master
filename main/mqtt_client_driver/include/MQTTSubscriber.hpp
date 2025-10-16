@@ -33,6 +33,7 @@ namespace mqtt_subscriber {
 
 
 
+
     private:
         MQTTSubscriber(const char* brokerUri, const char* username): IMQTTSubscriber(brokerUri, username, ""), TAG("MQTT-CLASS"){}
        [[maybe_unused]] const char* TAG;

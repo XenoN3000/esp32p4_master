@@ -4,6 +4,7 @@
 
 #ifndef ESP32P4_MASTER_IMQTTSUBSCRIBER_HPP
 #define ESP32P4_MASTER_IMQTTSUBSCRIBER_HPP
+#include <atomic>
 
 
 #ifdef  __cplusplus
@@ -36,6 +37,9 @@ namespace mqtt_subscriber {
 
         void start();
 
+        bool isConnected() const;
+
+        void connect();
 
         void publish(const char *topic, const char *data, int len, int qos, int retain);
     protected:
@@ -52,6 +56,8 @@ namespace mqtt_subscriber {
 
         esp_mqtt_client_config_t mqttConfig = {};
         esp_mqtt_client_handle_t client;
+        std::atomic<bool> m_isConnected{false};
+
 
     private:
 

@@ -147,6 +147,7 @@ namespace modbusdriver {
 
 
 
+
             new_adc_value = reg_param_value;
             xSemaphoreGive(mutex);
 
@@ -160,8 +161,19 @@ namespace modbusdriver {
                     ESP_LOGW(TAG, "Failed to send ADC value to queue");
                 }
                 else {
-                    ESP_LOGI(TAG, "send Received ADC value to Queue: %d", reg_param_value);
+
+                    while (!mqtt_sub.isConnected()) {
+                        mqtt_sub.connect();
+                        ESP_LOGI(TAG, "%d", mqtt_sub.isConnected());
+                    }
+
+                    if (mqtt_sub.isConnected())
                     mqtt_sub.publish("v1/devices/me/telemetry", temp, 0, 0, 0);
+
+
+
+
+                    ESP_LOGI(TAG, "send Received ADC value to Queue: %d", reg_param_value);
                 }
             }
 
