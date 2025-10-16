@@ -4,11 +4,13 @@
 
 #include "ModbusDriver.hpp"
 
+#include <MQTTSubscriber.hpp>
 
 
 namespace modbusdriver {
-    using MBM = ModbusDriver;
 
+    using namespace mqtt_subscriber;
+    using MBM = ModbusDriver;
 
 
     MBM::ModbusDriver(uart_init_config_t uart_config, mb_communication_info_t comm,
@@ -124,6 +126,8 @@ namespace modbusdriver {
         uint8_t reg_param_type = PARAM_TYPE_U16;
 
 
+        auto mqtt_sub = MQTTSubscriber::CreateMQTTSubscriber(CONFIG_MQTT_BROKER_URI, CONFIG_MQTT_ACCESS_TOKEN);
+
         SemaphoreHandle_t mutex = xSemaphoreCreateMutex();
 
         while (true) {
@@ -136,20 +140,28 @@ namespace modbusdriver {
             }
 
 
+
+            char temp[32] = {'\000'};
+
+            memset(temp, 0, 32);
+
+
+
             new_adc_value = reg_param_value;
             xSemaphoreGive(mutex);
 
+            sprintf(temp, "{\"adc_value\":%d}", new_adc_value);
             ESP_LOGI(TAG, "Holding REG Value is : %d", reg_param_value );
 
 
             if (!espErr) {
-
 
                 if (xQueueSend(this->message_queue, &messageToSend, pdMS_TO_TICKS(10)) != pdPASS) {
                     ESP_LOGW(TAG, "Failed to send ADC value to queue");
                 }
                 else {
                     ESP_LOGI(TAG, "send Received ADC value to Queue: %d", reg_param_value);
+                    mqtt_sub.publish("v1/devices/me/telemetry", temp, 0, 0, 0);
                 }
             }
 

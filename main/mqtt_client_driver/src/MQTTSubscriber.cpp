@@ -4,6 +4,7 @@
 
 #include "MQTTSubscriber.hpp"
 #include "IMQTTSubscriber.hpp"
+#include "../../../../../../../../usr/local/Cellar/esp/esp-idf/components/tcp_transport/private_include/esp_transport_internal.h"
 
 namespace mqtt_subscriber {
     using imqt = IMQTTSubscriber;
@@ -12,6 +13,7 @@ namespace mqtt_subscriber {
     imqt::IMQTTSubscriber(const char *brokerUri, const char *username, const char *password) : client(nullptr),
         brokerUri(brokerUri), username(username), password(password) {
 
+        this->start();
     }
 
     void imqt::publish(const char *topic, const char *data, int len, int qos, int retain) {
@@ -20,6 +22,7 @@ namespace mqtt_subscriber {
             return;
         }
         esp_mqtt_client_publish(client, topic, data, len, qos, retain);
+        ESP_LOGI(TAG, "publish success %s, %s" ,data, topic);
     }
 
 
@@ -41,18 +44,22 @@ namespace mqtt_subscriber {
     }
 
     void imqt::start() {
-        esp_mqtt_client_config_t mqttConfig = {};
-        mqttConfig.broker.address.uri = brokerUri;
+        mqttConfig.broker.address.uri = "mqtt://thingspod.com";
+        mqttConfig.broker.address.port = 31883;
+        // mqttConfig.broker.address.transport = MQTT_TRANSPORT_OVER_TCP;
         mqttConfig.credentials.username = username;
-        mqttConfig.credentials.authentication.password = password;
+        // mqttConfig.credentials.authentication.password = password;
 
-        client = esp_mqtt_client_init(&mqttConfig);
+        ESP_LOGI(TAG, "init client");
+        this->client = esp_mqtt_client_init(&mqttConfig);
+        ESP_LOGI(TAG, "mqtt client is null chet %d", client == nullptr);
         esp_mqtt_client_register_event(client,
                                        static_cast<esp_mqtt_event_id_t>(ESP_EVENT_ANY_ID),
                                        mqttEventHandler,
                                        this);
         esp_mqtt_client_start(client);
     }
+
 
 
     void imqt::onConnected(esp_mqtt_event_handle_t event) { ESP_LOGI(TAG, "MQTT_EVENT_CONNECTED"); }

@@ -16,6 +16,10 @@ namespace mqtt_subscriber {
             return new MQTTSubscriber(brokerUri, username);
         }
 
+        static MQTTSubscriber CreateMQTTSubscriber(const char* brokerUri, const char* username) {
+            return {brokerUri, username};
+        }
+
 
     protected:
         void onConnected(esp_mqtt_event_handle_t event) override {

@@ -31,7 +31,7 @@ namespace mqtt_subscriber {
     class IMQTTSubscriber {
 
     public:
-        explicit IMQTTSubscriber(const char *brokerUri, const char *username = nullptr, const char *password = nullptr);
+        IMQTTSubscriber(const char *brokerUri, const char *username = nullptr, const char *password = nullptr);
         virtual ~IMQTTSubscriber() = default;
 
         void start();
@@ -50,6 +50,7 @@ namespace mqtt_subscriber {
         virtual void onBeforeConnect(esp_mqtt_event_handle_t event);
         virtual void onDefaultEvent(esp_mqtt_event_handle_t event);
 
+        esp_mqtt_client_config_t mqttConfig = {};
         esp_mqtt_client_handle_t client;
 
     private:

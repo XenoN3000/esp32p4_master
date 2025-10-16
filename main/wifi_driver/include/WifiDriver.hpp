@@ -63,8 +63,12 @@ namespace wifidriver {
         WIFI_FAIL_BIT      = BIT1
     };
 
+
     class WifiDriver {
     public:
+
+        esp_err_t init();
+
         static WifiDriver CreateWiFiDriver(const char *ssid, const char *password, uint8_t maxRetry = 5,
                                            const char *tag = "WIFI-manager");
         static WifiDriver* New_CreateWiFiDriver(const char *ssid, const char *password, uint8_t maxRetry = 5,
@@ -88,7 +92,6 @@ namespace wifidriver {
 
         void wifiEventHandler(void *arg, esp_event_base_t event_base, int32_t event_id, void *event_data);
 
-        esp_err_t init();
     };
 
 } // wifidriver
