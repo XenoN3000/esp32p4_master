@@ -10,8 +10,9 @@ namespace mqtt_subscriber {
     using imqt = IMQTTSubscriber;
 
 
-    imqt::IMQTTSubscriber(const char *brokerUri, const char *username, const char *password) : client(nullptr),
-        brokerUri(brokerUri), username(username), password(password) {
+    imqt::IMQTTSubscriber(const char *brokerUri, int port, const char *username, const char *password) :
+        client(nullptr),
+        brokerUri(brokerUri), port(port), username(username), password(password) {
 
         this->start();
     }
@@ -34,7 +35,11 @@ namespace mqtt_subscriber {
             if (err != ESP_OK) {
                 ESP_LOGE(TAG, "Manual reconnect failed: %s", esp_err_to_name(err));
             }
-        } else {
+            else {
+                // m_isConnected = true;
+            }
+        }
+        else {
             ESP_LOGE(TAG, "Cannot reconnect, client is not initialized.");
         }
     }
@@ -47,8 +52,8 @@ namespace mqtt_subscriber {
         switch (static_cast<esp_mqtt_event_id_t>(event_id)) {
         case MQTT_EVENT_CONNECTED:
             {
-                mqttClient->onConnected(event);
                 mqttClient->m_isConnected = true;
+                mqttClient->onConnected(event);
                 break;
             }
 
@@ -75,15 +80,23 @@ namespace mqtt_subscriber {
         }
     }
 
+    void imqt::disconnect() {
+        esp_err_t err = esp_mqtt_client_disconnect(this->client);
+        if (err != ESP_OK) {
+            ESP_LOGE(TAG, "Manual disconnect failed: %s", esp_err_to_name(err));
+        }
+
+
+    }
+
     void imqt::start() {
 
-        mqttConfig.broker.address.uri = "mqtts://thingspod.com:31883";
-        // mqttConfig.broker.address.hostname = "thingspod.com";
-        // mqttConfig.broker.address.port = 31883;
-        // mqttConfig.broker.address.transport = MQTT_TRANSPORT_OVER_SSL;
-        mqttConfig.credentials.username = "q33xTGe5x0uEVGcq2ZhA";
 
-        // mqttConfig.credentials.authentication.password = password;
+        mqttConfig.broker.address.uri = brokerUri;
+        mqttConfig.broker.address.port = port;
+        mqttConfig.network.disable_auto_reconnect = false;
+        mqttConfig.credentials.username = username;
+        mqttConfig.credentials.authentication.password = password;
 
 
         ESP_LOGI(TAG, "--- DUMPING MQTT CONFIG ---");

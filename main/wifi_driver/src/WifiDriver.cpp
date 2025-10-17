@@ -7,25 +7,25 @@
 namespace wifidriver {
     using wfd = WifiDriver;
 
-    wfd::WifiDriver(const char *TAG, const char *ssid, const char *password, uint8_t maxRetry, const char *tag) :
+    wfd::WifiDriver( const char *ssid, const char *password, uint8_t maxRetry, const char *tag) :
         TAG(tag), ssid(ssid), password(password), maxRetry(maxRetry), retryNum(0), wifiEventGroup(nullptr) {
     }
 
     WifiDriver* wfd::New_CreateWiFiDriver(const char *ssid, const char *password, uint8_t maxRetry, const char *tag) {
         return new WifiDriver{
-                tag,
                 ssid,
                 password,
-                maxRetry
+                maxRetry,
+            tag
             };
     }
 
     WifiDriver wfd::CreateWiFiDriver(const char *ssid, const char *password, uint8_t maxRetry, const char *tag) {
         return {
-                tag,
                 ssid,
                 password,
-                maxRetry
+                maxRetry,
+            tag
             };
     }
 
@@ -56,35 +56,42 @@ namespace wifidriver {
             this,
             &instance_got_ip));
 
-        wifi_config_t wifi_cfg = {};
-        wifi_cfg.sta = {};
-        wifi_cfg.sta.threshold = {};
+        // wifi_config_t wifi_cfg = {};
+        // wifi_cfg.sta = {};
+        // wifi_cfg.sta.threshold = {};
 
 
 
 
 
-        wifi_config_t wifi_config = {
-                .sta = {
+        // wifi_config_t wifi_config = {
+        //         .sta = {
+        //
+        //             /* Authmode threshold resets to WPA2 as default if password matches WPA2 standards (password len => 8).
+        //              * If you want to connect the device to deprecated WEP/WPA networks, Please set the threshold value
+        //              * to WIFI_AUTH_WEP/WIFI_AUTH_WPA_PSK and set the password with length and format matching to
+        //              * WIFI_AUTH_WEP/WIFI_AUTH_WPA_PSK standards.
+        //              */
+        //             .threshold = {
+        //                 .authmode = ESP_WIFI_SCAN_AUTH_MODE_THRESHOLD
+        //             },
+        //             .sae_pwe_h2e = ESP_WIFI_SAE_MODE,
+        //             // .sae_h2e_identifier = WIFI_H2E_IDENTIFIER,
+        //         },
+        //     };
+        //
+        // memset(wifi_config.sta.ssid, '\000', 32);
+        // memset(wifi_config.sta.password, '\000', 64);
 
-                    /* Authmode threshold resets to WPA2 as default if password matches WPA2 standards (password len => 8).
-                     * If you want to connect the device to deprecated WEP/WPA networks, Please set the threshold value
-                     * to WIFI_AUTH_WEP/WIFI_AUTH_WPA_PSK and set the password with length and format matching to
-                     * WIFI_AUTH_WEP/WIFI_AUTH_WPA_PSK standards.
-                     */
-                    .threshold = {
-                        .authmode = ESP_WIFI_SCAN_AUTH_MODE_THRESHOLD
-                    },
-                    .sae_pwe_h2e = ESP_WIFI_SAE_MODE,
-                    .sae_h2e_identifier = WIFI_H2E_IDENTIFIER,
-                },
-            };
-
-        memset(wifi_config.sta.ssid, '\000', 32);
-        memset(wifi_config.sta.password, '\000', 64);
-
-        strcpy(reinterpret_cast<char*>(wifi_cfg.sta.ssid), ssid);
-        strcpy(reinterpret_cast<char*>(wifi_cfg.sta.password), password);
+        wifi_config_t wifi_config = {};
+        strncpy(reinterpret_cast<char*>(wifi_config.sta.ssid), ssid, sizeof(wifi_config.sta.ssid) - 1);
+        strncpy(reinterpret_cast<char*>(wifi_config.sta.password), password, sizeof(wifi_config.sta.password) - 1);
+        wifi_config.sta.threshold.authmode = ESP_WIFI_SCAN_AUTH_MODE_THRESHOLD;
+        wifi_config.sta.sae_pwe_h2e = ESP_WIFI_SAE_MODE;
+        strncpy(reinterpret_cast<char*>(wifi_config.sta.sae_h2e_identifier), const_cast<char*>(WIFI_H2E_IDENTIFIER), sizeof(wifi_config.sta.sae_h2e_identifier) - 1);
+        //
+        // strcpy(reinterpret_cast<char*>(wifi_config.sta.ssid), ssid);
+        // strcpy(reinterpret_cast<char*>(wifi_config.sta.password), password);
 
 
         ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
@@ -135,11 +142,6 @@ namespace wifidriver {
             ESP_LOGI(TAG, "got ip:" IPSTR, IP2STR(&event->ip_info.ip));
             retryNum = 0;
             xEventGroupSetBits(wifiEventGroup, WIFI_CONNECTED_BIT);
-        }
-
-
-        while (true) {
-            vTaskDelay(pdTICKS_TO_MS(1));
         }
     }
 

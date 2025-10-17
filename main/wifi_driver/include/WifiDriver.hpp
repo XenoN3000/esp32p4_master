@@ -73,6 +73,9 @@ namespace wifidriver {
                                            const char *tag = "WIFI-manager");
         static WifiDriver* New_CreateWiFiDriver(const char *ssid, const char *password, uint8_t maxRetry = 5,
                                                 const char *tag = "WIFI-manager");
+
+        void wifiEventHandler(void *arg, esp_event_base_t event_base, int32_t event_id, void *event_data);
+
     private:
         const char *TAG;
         const char *ssid;
@@ -82,15 +85,14 @@ namespace wifidriver {
         EventGroupHandle_t wifiEventGroup;
 
 
-        WifiDriver(const char *TAG, const char *ssid, const char *password, uint8_t maxRetry = 5,
+        WifiDriver(const char *ssid, const char *password, uint8_t maxRetry = 5,
                    const char *tag = "WIFI-manager");
 
         static void static_wifi_event_handler(void *arg, esp_event_base_t event_base, int32_t event_id,
                                               void *event_data) {
-            static_cast<WifiDriver*>(arg)->wifiEventHandler(arg, event_base, event_id, event_data);
+            static_cast<WifiDriver*>(arg)->wifiEventHandler(nullptr, event_base, event_id, event_data);
         }
 
-        void wifiEventHandler(void *arg, esp_event_base_t event_base, int32_t event_id, void *event_data);
 
     };
 

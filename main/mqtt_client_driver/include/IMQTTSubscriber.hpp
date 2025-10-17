@@ -32,7 +32,8 @@ namespace mqtt_subscriber {
     class IMQTTSubscriber {
 
     public:
-        IMQTTSubscriber(const char *brokerUri, const char *username = nullptr, const char *password = nullptr);
+        IMQTTSubscriber(const char *brokerUri, int port, const char *username = nullptr,
+                        const char *password = nullptr);
         virtual ~IMQTTSubscriber() = default;
 
         void start();
@@ -41,6 +42,7 @@ namespace mqtt_subscriber {
 
         void connect();
 
+        void disconnect();
         void publish(const char *topic, const char *data, int len, int qos, int retain);
     protected:
         // Virtual event handlers that can be overridden by derived classes.
@@ -57,14 +59,13 @@ namespace mqtt_subscriber {
         esp_mqtt_client_config_t mqttConfig = {};
         esp_mqtt_client_handle_t client;
         std::atomic<bool> m_isConnected{false};
-
-
     private:
-
-        const char* TAG= "MQTT-ABSTRACT";
+        const char *TAG = "MQTT-ABSTRACT";
         static void mqttEventHandler(void *handler_args, esp_event_base_t base, int32_t event_id, void *event_data);
 
+
         const char *brokerUri;
+        int port;
         const char *username;
         const char *password;
 

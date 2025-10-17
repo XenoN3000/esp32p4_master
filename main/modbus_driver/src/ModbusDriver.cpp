@@ -92,6 +92,8 @@ namespace modbusdriver {
         }
 
         return espErr;
+
+
     }
 
 
@@ -126,7 +128,7 @@ namespace modbusdriver {
         uint8_t reg_param_type = PARAM_TYPE_U16;
 
 
-        auto mqtt_sub = MQTTSubscriber::CreateMQTTSubscriber(CONFIG_MQTT_BROKER_URI, CONFIG_MQTT_ACCESS_TOKEN);
+        auto mqtt_sub = MQTTSubscriber::CreateMQTTSubscriber();
 
         SemaphoreHandle_t mutex = xSemaphoreCreateMutex();
 
@@ -161,20 +163,18 @@ namespace modbusdriver {
                     ESP_LOGW(TAG, "Failed to send ADC value to queue");
                 }
                 else {
-
-                    while (!mqtt_sub.isConnected()) {
-                        mqtt_sub.connect();
-                        ESP_LOGI(TAG, "%d", mqtt_sub.isConnected());
-                    }
-
-                    if (mqtt_sub.isConnected())
-                    mqtt_sub.publish("v1/devices/me/telemetry", temp, 0, 0, 0);
-
-
-
-
                     ESP_LOGI(TAG, "send Received ADC value to Queue: %d", reg_param_value);
                 }
+                while (!mqtt_sub.isConnected()) {
+                    mqtt_sub.connect();
+                    // vTaskDelay(pdTICKS_TO_MS(1000));
+                }
+
+                if (mqtt_sub.isConnected()) {
+                    mqtt_sub.publish("v1/devices/me/telemetry", temp, 0, 0, 0);
+                    mqtt_sub.disconnect();
+                }
+
             }
 
 
